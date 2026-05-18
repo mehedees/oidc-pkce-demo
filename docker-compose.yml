@@ -1,0 +1,39 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      NEXT_PUBLIC_BACKEND_BASE_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      FRONTEND_BASE_URL: http://localhost:3000
+      BACKEND_BASE_URL: http://localhost:8000
+      MOCK_ENTRA_PUBLIC_BASE_URL: http://localhost:9000
+      MOCK_ENTRA_INTERNAL_BASE_URL: http://mock-entra:9000
+      MICROSOFT_CLIENT_ID: demo-client
+      MICROSOFT_CLIENT_SECRET: demo-secret
+      MICROSOFT_TENANT_ID: mock-tenant-id
+      APP_SESSION_COOKIE_NAME: app_session
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mock-entra
+
+  mock-entra:
+    build:
+      context: ./mock-entra
+    environment:
+      MOCK_ENTRA_PUBLIC_BASE_URL: http://localhost:9000
+      MOCK_TENANT_ID: mock-tenant-id
+      CLIENT_ID: demo-client
+      CLIENT_SECRET: demo-secret
+      REDIRECT_URI: http://localhost:8000/auth/microsoft/callback
+    ports:
+      - "9000:9000"
